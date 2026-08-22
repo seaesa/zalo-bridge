@@ -1,138 +1,135 @@
+# zola-bridge
 
-# NestJS 10 API project template
+NestJS bridge service that listens to **one** Zalo personal-account sender via [zca-js](https://github.com/RFS-ADRENO/zca-js), aggregates their messages with a sliding window, and relays a digest to Telegram with **Confirm / Cancel** inline buttons. On confirmation, Google Gemini classifies the request (`NEW_PROJECT` / `MODIFY_EXISTING` / `CLONE_REPO`) and builds two prompts — one for **hermes** (local machine-prep agent: create folder, git init, clone repo…) and one for **opencode** (the coding agent) — then delivers both back to the same Telegram chat.
 
-[![License](https://img.shields.io/github/license/saluki/nestjs-template.svg)](https://github.com/saluki/nestjs-template/blob/master/LICENSE)
+> Scope ends at Telegram delivery: nothing is auto-executed.
 
-Scaffold quickly your next [NestJS 10](https://nestjs.com/) API project with 
-❤️ using this template
+## Requirements
 
-- Crafted for Docker environments (Dockerfile support and environment variables)
-- REST API with [Prisma](https://www.prisma.io/) support 
-- Swagger documentation, [Joi](https://github.com/hapijs/joi) validation, Winston logger, ...
-- Folder structure, code samples and best practices
-- Fast HTTP server with [Fastify](https://fastify.dev/)
+| Requirement | Notes |
+|---|---|
+| Node.js ≥ 20 | runtime + dev loop |
+| PostgreSQL reachable | template boot requirement — used only by the example `passenger` module and the `/health` DB ping; the relay feature itself keeps all state in memory |
+| Docker (optional) | for the bundled Postgres dev container or image-based deploy |
 
-## 1. Getting started
+## Local setup
 
-### 1.1 Requirements
-
-Before starting, make sure you have at least those components on your workstation:
-
-- An up-to-date release of [NodeJS](https://nodejs.org/) such as 20.x and NPM
-- A database such as PostgreSQL. You may use the provided `docker-compose.yml` file.
-
-[Docker](https://www.docker.com/) may also be useful for advanced testing and image building, although it is not required for development.
-
-### 1.2 Project configuration
-
-Start by cloning this project on your workstation or click on ["Use this template"](https://github.com/new?template_name=nestjs-template&template_owner=Saluki) in Github.
-
-``` sh
-git clone https://github.com/saluki/nestjs-template my-project
-```
-
-The next thing will be to install all the dependencies of the project.
-
-```sh
-cd ./my-project
-npm install
-```
-
-Once the dependencies are installed, you can now configure your project by creating a new `.env` file containing the environment variables used for development.
-
-```
+```bash
 cp .env.example .env
-vi .env
 ```
 
-For a standard development configuration, you can leave the default values for `API_PORT`, `API_PREFIX` and `API_CORS` under the `Api configuration` section. The `SWAGGER_ENABLE` rule allows you to control the Swagger documentation module for NestJS. Leave it to `1` when starting this example.
+Fill in `.env`:
 
-Next comes to the Prisma configuration: change the DATABASE_URL according to your own database setup.
+- `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — bot token from [@BotFather](https://t.me/BotFather) and your chat id.
+- `GEMINI_API_KEY` — from [AI Studio](https://aistudio.google.com/apikey). The free tier covers Flash-family models only; the default `gemini-2.5-flash` is fine for this workload (one call per confirmed batch). If you ever hit 429s, set `GEMINI_MODEL=gemini-2.5-flash-lite` (larger free quota).
+- `DATABASE_URL` — any reachable Postgres (see `docker-compose.yml`).
+- Leave `ZALO_ALLOWED_THREAD_ID=` **empty on first run** — discovery mode logs every incoming user thread so you can pick yours.
 
-Last but not least, define a `JWT_SECRET` to sign the JWT tokens or leave the default value in a development environment. Update the `JWT_ISSUER` to the correct value as set in the JWT. 
+Install dependencies and prepare the database:
 
-### 1.3 Launch and discover
-
-You are now ready to launch the NestJS application using the command below.
-
-```sh
-# For use in development environments only, performs a Prisma migration
+```bash
+npm install
 npx prisma migrate dev
+```
 
-# Launch the development server with TSNode
+### Zalo login
+
+The service needs Zalo personal-account credentials (cookie/imei/userAgent — as sensitive as passwords):
+
+1. Open [chat.zalo.me](https://chat.zalo.me) in a browser.
+2. Export cookies with J2TEAM Cookies / Cookie-Editor → save as JSON array.
+3. In DevTools console grab:
+   - IMEI: `localStorage.getItem('z_uuid')` (or `sh_z_uuid`)
+   - User agent: `navigator.userAgent`
+4. Run the login helper (validates against Zalo before writing anything):
+
+```bash
+npm run zalo-login -- ./cookie-export.json "<imei>" "<user-agent>"
+```
+
+Credentials are written to `credentials/zalo.json` (mode 0600, gitignored). Delete the cookie export afterwards and **close the Zalo Web tab** — opening Zalo Web in a browser stops our listener (only one web listener per account).
+
+### Discovery → first relay
+
+```bash
 npm run dev
 ```
 
-You can now head to `http://localhost:3000/docs` and see your API Swagger docs. The example passenger API is located at the `http://localhost:3000/api/v1/passengers` endpoint.
-
-For restricted routes, for testing you can use the below JWT
+Send one text message from the target account on Zalo. The log prints:
 
 ```
-eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJERUZBVUxUX0lTU1VFUiIsImlhdCI6MTYzMTEwNDMzNCwicm9sZSI6InJlc3RyaWN0ZWQifQ.o2HcQBBpx-EJMcUFiqmAiD_jZ5J92gRDOyhybT9FakE
+[discovery] threadId=<ID> content="..."
 ```
 
-> The sample JWT above does not have an expiry, remember to use a valid JWT and enforce the required claims in production
+Copy `<ID>` into `.env` as `ZALO_ALLOWED_THREAD_ID` and restart. From now on only that thread is relayed.
 
-## 2. Project structure
+### What happens next
 
-This template was made with a well-defined directory structure.
+Messages from the allowed sender accumulate in a window that flushes after ~15 s of silence (`WINDOW_QUIET_MS`), 20 messages (`WINDOW_MAX_MESSAGES`), or 5 minutes (`WINDOW_MAX_WAIT_MS`). The digest lands in Telegram with ✅ Confirm / ❌ Cancel buttons. Confirming triggers Gemini and replies with two messages: `🤖 HERMES PROMPT` and `💻 OPENCODE PROMPT`. Cancelling or letting the session expire (`TELEGRAM_CONFIRM_TTL_MS`, default 10 min) finalizes the original message instead.
 
-```sh
-src/
-├── modules
-│   ├── app.module.ts
-│   ├── common/  # The common module contains pipes, guards, service and provider used in the whole application
-│   ├── passenger/  # A module example that manages "passenger" resources
-│   │   ├── controller/
-│   │   │   └── passenger.controller.ts
-│   │   ├── flow/  # The "flow" directory contains the pipes, interceptors and everything that may change the request or response flow
-│   │   │   └── passenger.pipe.ts
-│   │   ├── model/
-│   │   │   ├── passenger.data.ts  # The model that will be returned in the response
-│   │   │   └── passenger.input.ts  # The model that is used in the request
-│   │   ├── passenger.module.ts
-│   │   ├── service/
-│   │   │   └── passenger.service.ts
-│   │   └── spec/
-│   └── tokens.ts
-└── server.ts
+## Environment variables
+
+| Variable | Required | Default | Meaning |
+|---|---|---|---|
+| `API_PORT` | yes | — | HTTP port |
+| `API_PREFIX` | yes | — | route prefix |
+| `SWAGGER_ENABLE` | yes | — | `1` enables Swagger docs at `/docs`; set `0` in production |
+| `JWT_SECRET`, `JWT_ISSUER` | yes | — | template guards (unused by relay flow) |
+| `HEALTH_TOKEN` | yes | — | bearer token for `GET /health` |
+| `PASSENGERS_ALLOWED` | yes | — | toggles example passenger endpoints |
+| `DATABASE_URL` | yes | — | Postgres DSN |
+| `TELEGRAM_BOT_TOKEN` | yes | — | relay notification bot |
+| `TELEGRAM_CHAT_ID` | yes | — | destination chat |
+| `ZALO_CREDENTIALS_PATH` | yes | — | path written by `npm run zalo-login` |
+| `WINDOW_QUIET_MS` | yes | — | silence period before flushing a batch |
+| `WINDOW_MAX_MESSAGES` | yes | — | hard cap per batch |
+| `WINDOW_MAX_WAIT_MS` | yes | — | absolute max wait per batch (≥ quiet ms) |
+| `TELEGRAM_CONFIRM_TTL_MS` | no | 600000 | confirm-button lifetime |
+| `GEMINI_API_KEY` | yes | — | Gemini prompt builder |
+| `GEMINI_MODEL` | no | gemini-2.5-flash | model override |
+| `ZALO_ALLOWED_THREAD_ID` | no | — | empty = discovery mode |
+
+## Deploy
+
+Configuration is environment-only (12-factor); build output runs directly on Node:
+
+```bash
+npm ci
+npx prisma generate && npm run build
+npx prisma migrate deploy
+node dist/server.js
 ```
 
-## 3. Default NPM commands
+With the provided multi-stage `Dockerfile` (entrypoint verified: `dist/server.js`):
 
-The NPM commands below are already included with this template and can be used to quickly run, build and test your project.
-
-```sh
-# Start the application using the transpiled NodeJS
-npm run start
-
-# Run the application using "ts-node"
-npm run dev
-
-# Transpile the TypeScript files
-npm run build
-
-# Run the project' functional tests
-npm run test
-
-# Lint the project files using TSLint
-npm run lint
+```bash
+docker build -t zola-bridge .
+docker run --rm \
+  --env-file .env \
+  -p 3000:3000 \
+  -v "$(pwd)/credentials:/home/node/credentials:ro" \
+  zola-bridge
 ```
 
-## 5. Healtcheck support
+Operational notes:
 
-A healthcheck API is a REST endpoint that can be used to validate the status of the service along with its dependencies. The healthcheck API endpoint internally triggers an overall health check of the service. This can include database connection checks, system properties, disk availability and memory availability.
+- Mount `credentials/` read-only at runtime — never bake it into an image.
+- Apply schema changes with `prisma migrate deploy`; migrations are not run inside the container.
+- In-memory state: restarting drops open windows and pending confirmation sessions.
+- One web listener per Zalo account: keep chat.zalo.me closed while the service runs.
+- Postgres must stay reachable until the example passenger module is removed.
 
-The example healthcheck endpoint can be request with the token located in the `HEALTH_TOKEN` environment variable.
+## Health check
 
-```sh
-curl -H 'Authorization: Bearer ThisMustBeChanged' http://localhost:3000/api/v1/health
+```bash
+curl -H "Authorization: Bearer $HEALTH_TOKEN" http://localhost:3000/api/v1/health
 ```
 
-## 6. Project goals
+## NPM commands
 
-The goal of this project is to provide a clean and up-to-date "starter pack" for REST API projects that are built with NestJS.
-
-## 7. Contributing
-
-Feel free to suggest an improvement, report a bug, or ask something: [https://github.com/saluki/nestjs-template/issues](https://github.com/saluki/nestjs-template/issues)
+| Command | Purpose |
+|---|---|
+| `npm run dev` | nodemon + ts-node dev loop with `.env` |
+| `npm run build` | clean + compile to `dist/` |
+| `npm run lint` | ESLint over `src/**/*.ts` |
+| `npm run zalo-login -- <cookie.json> <imei> <ua>` | write validated Zalo credentials |

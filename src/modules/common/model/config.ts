@@ -6,10 +6,6 @@ export interface Config {
 
     readonly SWAGGER_ENABLE: number;
 
-    readonly JWT_SECRET: string;
-
-    readonly JWT_ISSUER: string;
-
     readonly HEALTH_TOKEN: string;
 
 

@@ -6,11 +6,7 @@
  */
 export enum Service {
 
-    STORAGE = 'storage.service',
-
     CONFIG = 'config.service',
-
-    ZALO_API = 'zalo.api',
 
     RELAY_DESTINATION = 'relay.destination',
 
@@ -20,8 +16,3 @@ export enum Service {
 
 }
 
-export enum Role {
-
-    RESTRICTED = 'restricted'
-
-}

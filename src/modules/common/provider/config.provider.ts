@@ -13,8 +13,6 @@ export const configProvider = {
             API_PORT: Joi.number().required(),
             API_PREFIX: Joi.string().required(),
             SWAGGER_ENABLE: Joi.number().required(),
-            JWT_SECRET: Joi.string().required(),
-            JWT_ISSUER: Joi.string().required(),
             HEALTH_TOKEN: Joi.string().required(),
             TELEGRAM_BOT_TOKEN: Joi.string().required(),
             TELEGRAM_CHAT_ID: Joi.string().required(),

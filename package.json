@@ -38,7 +38,7 @@
   "devDependencies": {
     "@types/jest": "^29.5.11",
     "@types/jsonwebtoken": "^9.0.5",
-    "@types/node": "^20.0.0",
+    "@types/node": "^24.13.3",
     "@typescript-eslint/eslint-plugin": "^6.18.1",
     "@typescript-eslint/parser": "^6.18.1",
     "env-cmd": "^10.1.0",

@@ -5,6 +5,7 @@ import { GenAiModule } from './genai';
 import { PassengerModule } from './passenger/passenger.module';
 import { RelayModule } from './relay';
 import { TelegramModule } from './telegram';
+import { ZaloModule } from './zalo';
 
 @Module({
     imports: [
@@ -12,7 +13,8 @@ import { TelegramModule } from './telegram';
         GenAiModule,
         PassengerModule,
         RelayModule,
-        TelegramModule
+        TelegramModule,
+        ZaloModule
     ]
 })
 export class ApplicationModule { }

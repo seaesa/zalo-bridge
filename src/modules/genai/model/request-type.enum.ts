@@ -1,0 +1,5 @@
+export enum RequestType {
+    NEW_PROJECT = 'NEW_PROJECT',
+    MODIFY_EXISTING = 'MODIFY_EXISTING',
+    CLONE_REPO = 'CLONE_REPO'
+}

@@ -15,7 +15,8 @@
     "build": "npm run clean && tsc",
     "lint": "eslint -c .eslintrc.js --ext .ts 'src/**/*.ts'",
     "test": "jest",
-    "zalo-login": "env-cmd -f .env ts-node src/scripts/zalo-login.ts"
+    "zalo-login": "env-cmd -f .env ts-node src/scripts/zalo-login.ts",
+    "zalo-user-id": "env-cmd -f .env ts-node src/scripts/zalo-user-id.ts"
   },
   "dependencies": {
     "@fastify/helmet": "^11.1.1",

@@ -25,8 +25,8 @@ export const configProvider = {
             WINDOW_MAX_WAIT_MS: Joi.number().min(Joi.ref('WINDOW_QUIET_MS')).required(),
             TELEGRAM_CONFIRM_TTL_MS: Joi.number().min(0).optional(),
             GEMINI_API_KEY: Joi.string().required(),
-            GEMINI_MODEL: Joi.string().optional(),
-            ZALO_ALLOWED_THREAD_ID: Joi.string().optional()
+            GEMINI_MODEL: Joi.string().empty('').optional(),
+            ZALO_ALLOWED_THREAD_ID: Joi.string().empty('').optional()
         });
 
         const result = validationSchema.validate(env);

@@ -10,6 +10,14 @@ export enum Service {
 
     CONFIG = 'config.service',
 
+    ZALO_API = 'zalo.api',
+
+    RELAY_DESTINATION = 'relay.destination',
+
+    TELEGRAM = 'telegram.service',
+
+    GENAI = 'genai.service'
+
 }
 
 export enum Role {

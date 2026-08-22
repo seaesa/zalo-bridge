@@ -3,7 +3,7 @@ import { TerminusModule } from '@nestjs/terminus';
 
 import { HealthController } from './controller';
 import { LogInterceptor } from './flow';
-import { configProvider, LoggerService, PrismaService } from './provider';
+import { configProvider, LoggerService } from './provider';
 
 @Module({
     imports: [
@@ -12,14 +12,12 @@ import { configProvider, LoggerService, PrismaService } from './provider';
     providers: [
         configProvider,
         LoggerService,
-        LogInterceptor,
-        PrismaService
+        LogInterceptor
     ],
     exports: [
         configProvider,
         LoggerService,
-        LogInterceptor,
-        PrismaService
+        LogInterceptor
     ],
     controllers: [
         HealthController

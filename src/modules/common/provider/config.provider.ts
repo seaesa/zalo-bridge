@@ -16,7 +16,6 @@ export const configProvider = {
             JWT_SECRET: Joi.string().required(),
             JWT_ISSUER: Joi.string().required(),
             HEALTH_TOKEN: Joi.string().required(),
-            PASSENGERS_ALLOWED: Joi.string().valid('yes', 'no').required(),
             TELEGRAM_BOT_TOKEN: Joi.string().required(),
             TELEGRAM_CHAT_ID: Joi.string().required(),
             ZALO_CREDENTIALS_PATH: Joi.string().required(),

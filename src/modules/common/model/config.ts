@@ -12,7 +12,6 @@ export interface Config {
 
     readonly HEALTH_TOKEN: string;
 
-    readonly PASSENGERS_ALLOWED: string;
 
     readonly TELEGRAM_BOT_TOKEN: string;
 

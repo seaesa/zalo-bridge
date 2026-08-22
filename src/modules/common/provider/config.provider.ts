@@ -16,7 +16,17 @@ export const configProvider = {
             JWT_SECRET: Joi.string().required(),
             JWT_ISSUER: Joi.string().required(),
             HEALTH_TOKEN: Joi.string().required(),
-            PASSENGERS_ALLOWED: Joi.string().valid('yes', 'no').required()
+            PASSENGERS_ALLOWED: Joi.string().valid('yes', 'no').required(),
+            TELEGRAM_BOT_TOKEN: Joi.string().required(),
+            TELEGRAM_CHAT_ID: Joi.string().required(),
+            ZALO_CREDENTIALS_PATH: Joi.string().required(),
+            WINDOW_QUIET_MS: Joi.number().min(1000).required(),
+            WINDOW_MAX_MESSAGES: Joi.number().min(1).required(),
+            WINDOW_MAX_WAIT_MS: Joi.number().min(Joi.ref('WINDOW_QUIET_MS')).required(),
+            TELEGRAM_CONFIRM_TTL_MS: Joi.number().min(0).optional(),
+            GEMINI_API_KEY: Joi.string().required(),
+            GEMINI_MODEL: Joi.string().optional(),
+            ZALO_ALLOWED_THREAD_ID: Joi.string().optional()
         });
 
         const result = validationSchema.validate(env);

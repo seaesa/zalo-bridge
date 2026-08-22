@@ -9,8 +9,7 @@ NestJS bridge service that listens to **one** Zalo personal-account sender via [
 | Requirement | Notes |
 |---|---|
 | Node.js ≥ 20 | runtime + dev loop |
-| PostgreSQL reachable | template boot requirement — used only by the example `passenger` module and the `/health` DB ping; the relay feature itself keeps all state in memory |
-| Docker (optional) | for the bundled Postgres dev container or image-based deploy |
+| Docker (optional) | for image-based deploys |
 
 ## Local setup
 
@@ -22,14 +21,12 @@ Fill in `.env`:
 
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — bot token from [@BotFather](https://t.me/BotFather) and your chat id.
 - `GEMINI_API_KEY` — from [AI Studio](https://aistudio.google.com/apikey). The free tier covers Flash-family models only; the default `gemini-2.5-flash` is fine for this workload (one call per confirmed batch). If you ever hit 429s, set `GEMINI_MODEL=gemini-2.5-flash-lite` (larger free quota).
-- `DATABASE_URL` — any reachable Postgres (see `docker-compose.yml`).
 - Leave `ZALO_ALLOWED_THREAD_ID=` **empty on first run** — discovery mode logs every incoming user thread so you can pick yours.
 
-Install dependencies and prepare the database:
+Install dependencies:
 
 ```bash
 npm install
-npx prisma migrate dev
 ```
 
 ### Zalo login
@@ -76,8 +73,6 @@ Messages from the allowed sender accumulate in a window that flushes after ~15 s
 | `SWAGGER_ENABLE` | yes | — | `1` enables Swagger docs at `/docs`; set `0` in production |
 | `JWT_SECRET`, `JWT_ISSUER` | yes | — | template guards (unused by relay flow) |
 | `HEALTH_TOKEN` | yes | — | bearer token for `GET /health` |
-| `PASSENGERS_ALLOWED` | yes | — | toggles example passenger endpoints |
-| `DATABASE_URL` | yes | — | Postgres DSN |
 | `TELEGRAM_BOT_TOKEN` | yes | — | relay notification bot |
 | `TELEGRAM_CHAT_ID` | yes | — | destination chat |
 | `ZALO_CREDENTIALS_PATH` | yes | — | path written by `npm run zalo-login` |
@@ -95,8 +90,7 @@ Configuration is environment-only (12-factor); build output runs directly on Nod
 
 ```bash
 npm ci
-npx prisma generate && npm run build
-npx prisma migrate deploy
+npm run build
 node dist/server.js
 ```
 
@@ -114,10 +108,8 @@ docker run --rm \
 Operational notes:
 
 - Mount `credentials/` read-only at runtime — never bake it into an image.
-- Apply schema changes with `prisma migrate deploy`; migrations are not run inside the container.
 - In-memory state: restarting drops open windows and pending confirmation sessions.
 - One web listener per Zalo account: keep chat.zalo.me closed while the service runs.
-- Postgres must stay reachable until the example passenger module is removed.
 
 ## Health check
 

@@ -6,7 +6,7 @@ import { LoggerService } from '../../common/provider';
 import { Service } from '../../tokens';
 import { isPromptPairData, PromptPairData } from '../model';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.6-flash';
 
 const SYSTEM_INSTRUCTION = [
     'You convert an aggregated Zalo chat digest into deployment-ready artifacts.',

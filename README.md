@@ -20,7 +20,7 @@ cp .env.example .env
 Fill in `.env`:
 
 - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` — bot token from [@BotFather](https://t.me/BotFather) and your chat id.
-- `GEMINI_API_KEY` — from [AI Studio](https://aistudio.google.com/apikey). The free tier covers Flash-family models only; the default `gemini-2.5-flash` is fine for this workload (one call per confirmed batch). If you ever hit 429s, set `GEMINI_MODEL=gemini-2.5-flash-lite` (larger free quota).
+- `GEMINI_API_KEY` — from [AI Studio](https://aistudio.google.com/apikey). The free tier covers Flash-family models only; the default `gemini-3.6-flash` is fine for this workload (one call per confirmed batch). If you ever hit 429s, set `GEMINI_MODEL=gemini-2.5-flash-lite` (larger free quota).
 - Leave `ZALO_ALLOWED_THREAD_ID=` **empty on first run** — discovery mode logs every incoming user thread so you can pick yours.
 
 Install dependencies:
@@ -81,7 +81,7 @@ Messages from the allowed sender accumulate in a window that flushes after ~15 s
 | `WINDOW_MAX_WAIT_MS` | yes | — | absolute max wait per batch (≥ quiet ms) |
 | `TELEGRAM_CONFIRM_TTL_MS` | no | 600000 | confirm-button lifetime |
 | `GEMINI_API_KEY` | yes | — | Gemini prompt builder |
-| `GEMINI_MODEL` | no | gemini-2.5-flash | model override |
+| `GEMINI_MODEL` | no | gemini-3.6-flash | model override |
 | `ZALO_ALLOWED_THREAD_ID` | no | — | empty = discovery mode |
 
 ## Deploy

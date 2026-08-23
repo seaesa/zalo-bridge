@@ -23,7 +23,9 @@ export const configProvider = {
             TELEGRAM_CONFIRM_TTL_MS: Joi.number().min(0).optional(),
             GEMINI_API_KEY: Joi.string().required(),
             GEMINI_MODEL: Joi.string().empty('').optional(),
-            ZALO_ALLOWED_THREAD_ID: Joi.string().empty('').optional()
+            ZALO_ALLOWED_THREAD_ID: Joi.string().empty('').optional(),
+
+            LISTEN_MYSELF: Joi.string().empty('').optional()
         });
 
         const result = validationSchema.validate(env);

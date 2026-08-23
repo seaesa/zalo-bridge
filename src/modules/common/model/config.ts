@@ -29,4 +29,6 @@ export interface Config {
 
     readonly ZALO_ALLOWED_THREAD_ID?: string;
 
+    readonly LISTEN_MYSELF?: string;
+
 }

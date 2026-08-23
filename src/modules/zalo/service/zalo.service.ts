@@ -40,7 +40,7 @@ export class ZaloService implements OnApplicationBootstrap, OnModuleDestroy {
         }
 
         this.api = await new Zalo({
-            selfListen: false,
+            selfListen: this.config.LISTEN_MYSELF === '1',
             checkUpdate: false,
             logging: false
         }).login(rawCredentials);
@@ -68,7 +68,10 @@ export class ZaloService implements OnApplicationBootstrap, OnModuleDestroy {
         readonly data: { readonly content: unknown };
     }): void {
 
-        if (message.isSelf || message.type !== ThreadType.User || typeof message.data.content !== 'string') {
+        if ((message.isSelf && this.config.LISTEN_MYSELF !== '1')
+            || message.type !== ThreadType.User
+            || typeof message.data.content !== 'string') {
+
             return;
         }
 

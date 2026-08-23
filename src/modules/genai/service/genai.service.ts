@@ -32,6 +32,12 @@ const SYSTEM_INSTRUCTION = [
     '  clarifiedRequirement inside the prepared project. Reference completionCriteria as the',
     '  acceptance checklist. Self-contained.',
     '',
+    'Output style (applies to clarifiedRequirement, completionCriteria, hermesPrompt,',
+    'opencodePrompt): write in VIETNAMESE. Be terse and concrete: one action per line as a',
+    'raw markdown checklist or shell command; no greetings, no explanations, no filler.',
+    'Use ONLY facts stated in the digest; NEVER invent project names, repo URLs or',
+    'requirements that were not provided.',
+    '',
     'Respond ONLY with JSON matching the schema.'
 ].join('\n');
 

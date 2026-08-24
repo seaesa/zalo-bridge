@@ -22,3 +22,10 @@ npm-debug.log
 
 # environment
 .env
+
+# zalo credentials (as sensitive as passwords)
+/credentials
+.omc/
+.omo/cookie-export.json
+.omo/
+cookie-export.json
